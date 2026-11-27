@@ -1,0 +1,434 @@
+basePath: /api/v1
+definitions:
+  github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.UserProfile'
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.CreateMovieRequest:
+    properties:
+      director:
+        example: Fernando Meirelles
+        type: string
+      release_year:
+        example: 2002
+        type: integer
+      title:
+        example: Cidade de Deus
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.CreateRentalRequest:
+    properties:
+      due_date:
+        example: "2026-12-01"
+        type: string
+      movie_id:
+        example: 1
+        type: integer
+      price_cents:
+        example: 999
+        type: integer
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse:
+    properties:
+      error:
+        example: invalid request
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.HealthResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.LoginRequest:
+    properties:
+      email:
+        example: ana@example.com
+        type: string
+      password:
+        example: secret123
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.MovieListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse'
+        type: array
+      limit:
+        type: integer
+      offset:
+        type: integer
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse:
+    properties:
+      created_at:
+        type: string
+      created_by_user_id:
+        type: integer
+      director:
+        type: string
+      id:
+        example: 1
+        type: integer
+      release_year:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.RegisterRequest:
+    properties:
+      email:
+        example: ana@example.com
+        type: string
+      name:
+        example: Ana Silva
+        type: string
+      password:
+        example: secret123
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.RentalListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse'
+        type: array
+      limit:
+        type: integer
+      offset:
+        type: integer
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse:
+    properties:
+      created_at:
+        type: string
+      due_date:
+        type: string
+      fine_cents:
+        type: integer
+      id:
+        type: integer
+      movie_id:
+        type: integer
+      overdue:
+        type: boolean
+      price_cents:
+        type: integer
+      projected_fine_cents:
+        type: integer
+      rented_by_user_id:
+        type: integer
+      returned_at:
+        type: string
+      status:
+        example: open
+        type: string
+      updated_at:
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.ReturnRentalRequest:
+    properties:
+      returned_at:
+        example: "2026-12-05"
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.UserProfile:
+    properties:
+      created_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      email:
+        example: ana@example.com
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Ana Silva
+        type: string
+    type: object
+host: localhost:8092
+info:
+  contact:
+    name: API Support
+    url: https://github.com/william-franco/movie-rentals-go-api
+  description: Movie catalog and rentals with due dates, return flow, and per-day
+    overdue fines.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Movie Rentals Go API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+      summary: Login
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Registration
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+      summary: Register user
+      tags:
+      - auth
+  /health:
+    get:
+      description: Returns API health status
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.HealthResponse'
+      summary: Liveness check
+      tags:
+      - health
+  /movies:
+    get:
+      parameters:
+      - default: 20
+        description: Limit
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Offset
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieListResponse'
+      summary: List movies
+      tags:
+      - movies
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Movie
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.CreateMovieRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create movie
+      tags:
+      - movies
+  /movies/{id}:
+    get:
+      parameters:
+      - description: Movie ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+      summary: Get movie by ID
+      tags:
+      - movies
+  /rentals:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalListResponse'
+      summary: List rentals
+      tags:
+      - rentals
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Rental
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.CreateRentalRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create rental
+      tags:
+      - rentals
+  /rentals/{id}:
+    get:
+      parameters:
+      - description: Rental ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+      summary: Get rental by ID
+      tags:
+      - rentals
+  /rentals/{id}/return:
+    post:
+      consumes:
+      - application/json
+      description: Computes fine when return date is after due_date
+      parameters:
+      - description: Rental ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Optional return date
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ReturnRentalRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Return rental
+      tags:
+      - rentals
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

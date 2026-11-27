@@ -1,6 +1,65 @@
 # Movie Rentals Go API
 
-Lorem ipsum.
+REST API for a movie catalog, authenticated rentals with **price** and **due date**, public listing, and **overdue fines** (per calendar day) on return.
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Run Project
+
+```bash
+APP_ENV=development JWT_SECRET=dev FINE_PER_DAY_CENTS=500 go run ./cmd/api
+```
+
+Default port is `8080`. SQLite defaults to `./data/movie-rentals.db` (`DB_PATH`).
+
+## API (`/api/v1`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/health` | — | Liveness |
+| POST | `/auth/register`, `/auth/login` | public | JWT |
+| GET | `/movies`, `/movies/{id}` | public | Catalog |
+| POST | `/movies` | Bearer JWT | Add movie |
+| GET | `/rentals`, `/rentals/{id}` | public | Rentals (projected fine if overdue) |
+| POST | `/rentals` | Bearer JWT | Rent: `movie_id`, `price_cents`, `due_date` |
+| POST | `/rentals/{id}/return` | Bearer JWT | Return; optional `returned_at` (YYYY-MM-DD) |
+
+## Fines
+
+| Variable | Description |
+|----------|-------------|
+| `FINE_PER_DAY_CENTS` | Cents charged per calendar day after `due_date` (default `500` in development) |
+
+On return, `fine_cents = days_late * FINE_PER_DAY_CENTS`. Open overdue rentals expose `overdue` and `projected_fine_cents` on GET.
+
+## Environment
+
+| Variable | Notes |
+|----------|--------|
+| `PORT` | HTTP port (default `8080`) |
+| `APP_ENV` | `development` → Swagger + permissive CORS |
+| `DB_PATH` | SQLite path |
+| `JWT_SECRET` | Required in production |
+| `FINE_PER_DAY_CENTS` | Required in production |
+| `CORS_ALLOWED_ORIGINS` | Production CORS |
+| `LOG_FORMAT` | `json` or `text` |
+
+## Tests and Swagger
+
+```bash
+make test
+go install github.com/swaggo/swag/cmd/swag@latest
+make swagger
+```
+
+Swagger UI (development): http://localhost:8092/swagger/index.html
+
+## Docker / Kiri
+
+```bash
+docker compose up -d   # host port 8092
+make smoke
+```
 
 ## Commits
 

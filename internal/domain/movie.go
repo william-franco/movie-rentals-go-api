@@ -1,0 +1,14 @@
+package domain
+
+import "time"
+
+// Movie is a catalog entry.
+type Movie struct {
+	ID              int64
+	Title           string
+	Director        string
+	ReleaseYear     *int
+	CreatedByUserID int64
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}

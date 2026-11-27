@@ -1,0 +1,17 @@
+services:
+  api:
+    build: .
+    image: movie-rentals-go-api:local
+    ports:
+      - "8092:8080"
+    environment:
+      APP_ENV: development
+      LOG_FORMAT: json
+      JWT_SECRET: dev-jwt-secret-change-me
+      FINE_PER_DAY_CENTS: "500"
+      DB_PATH: /data/movie-rentals.db
+    volumes:
+      - movie_rentals_sqlite:/data
+
+volumes:
+  movie_rentals_sqlite:
