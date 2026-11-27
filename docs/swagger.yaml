@@ -1,11 +1,53 @@
 basePath: /api/v1
 definitions:
+  github_com_william-franco_movie-rentals-go-api_internal_dto.AddressResponse:
+    properties:
+      cep:
+        example: "01310100"
+        type: string
+      city:
+        type: string
+      neighborhood:
+        type: string
+      state:
+        example: SP
+        type: string
+      street:
+        type: string
+    type: object
   github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse:
     properties:
+      role:
+        example: client
+        type: string
       token:
         type: string
       user:
         $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.UserProfile'
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.ClientRegisterRequest:
+    properties:
+      cep:
+        example: "01310100"
+        type: string
+      complement:
+        example: Apto 12
+        type: string
+      email:
+        example: ana@example.com
+        type: string
+      name:
+        example: Ana Silva
+        type: string
+      number:
+        example: "100"
+        type: string
+      password:
+        example: secret123
+        type: string
+      phone:
+        example: "+5511999999999"
+        type: string
     type: object
   github_com_william-franco_movie-rentals-go-api_internal_dto.CreateMovieRequest:
     properties:
@@ -67,7 +109,7 @@ definitions:
     properties:
       created_at:
         type: string
-      created_by_user_id:
+      created_by_admin_id:
         type: integer
       director:
         type: string
@@ -79,18 +121,6 @@ definitions:
       title:
         type: string
       updated_at:
-        type: string
-    type: object
-  github_com_william-franco_movie-rentals-go-api_internal_dto.RegisterRequest:
-    properties:
-      email:
-        example: ana@example.com
-        type: string
-      name:
-        example: Ana Silva
-        type: string
-      password:
-        example: secret123
         type: string
     type: object
   github_com_william-franco_movie-rentals-go-api_internal_dto.RentalListResponse:
@@ -122,7 +152,7 @@ definitions:
         type: integer
       projected_fine_cents:
         type: integer
-      rented_by_user_id:
+      rented_by_client_id:
         type: integer
       returned_at:
         type: string
@@ -136,6 +166,15 @@ definitions:
     properties:
       returned_at:
         example: "2026-12-05"
+        type: string
+    type: object
+  github_com_william-franco_movie-rentals-go-api_internal_dto.UpdateMovieRequest:
+    properties:
+      director:
+        type: string
+      release_year:
+        type: integer
+      title:
         type: string
     type: object
   github_com_william-franco_movie-rentals-go-api_internal_dto.UserProfile:
@@ -167,7 +206,29 @@ info:
   title: Movie Rentals Go API
   version: "1.0"
 paths:
-  /auth/login:
+  /address/cep/{cep}:
+    get:
+      parameters:
+      - description: CEP
+        in: path
+        name: cep
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AddressResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
+      summary: Lookup address by CEP
+      tags:
+      - address
+  /auth/admin/login:
     post:
       consumes:
       - application/json
@@ -185,18 +246,35 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
-      summary: Login
+      summary: Admin login
       tags:
       - auth
-  /auth/register:
+  /auth/client/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse'
+      summary: Client login
+      tags:
+      - auth
+  /auth/client/register:
     post:
       consumes:
       - application/json
@@ -206,7 +284,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RegisterRequest'
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ClientRegisterRequest'
       produces:
       - application/json
       responses:
@@ -214,15 +292,7 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
-      summary: Register user
+      summary: Client register
       tags:
       - auth
   /health:
@@ -311,6 +381,29 @@ paths:
           schema:
             $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse'
       summary: Get movie by ID
+      tags:
+      - movies
+    put:
+      parameters:
+      - description: Movie ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Movie
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.UpdateMovieRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse'
+      security:
+      - BearerAuth: []
+      summary: Update movie
       tags:
       - movies
   /rentals:

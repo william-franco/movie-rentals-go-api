@@ -83,7 +83,7 @@ func (h *RentalsHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 // @Failure      404   {object}  dto.ErrorResponse
 // @Router       /rentals [post]
 func (h *RentalsHandler) Create(w http.ResponseWriter, r *http.Request) {
-	userID, ok := appmiddleware.UserIDFromContext(r.Context())
+	clientID, ok := appmiddleware.ClientIDFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "unauthorized")
 		return
@@ -93,7 +93,7 @@ func (h *RentalsHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid json")
 		return
 	}
-	resp, err := h.svc.Create(r.Context(), userID, req)
+	resp, err := h.svc.Create(r.Context(), clientID, req)
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrInvalidInput):
@@ -125,7 +125,7 @@ func (h *RentalsHandler) Create(w http.ResponseWriter, r *http.Request) {
 // @Failure      409   {object}  dto.ErrorResponse
 // @Router       /rentals/{id}/return [post]
 func (h *RentalsHandler) Return(w http.ResponseWriter, r *http.Request) {
-	userID, ok := appmiddleware.UserIDFromContext(r.Context())
+	clientID, ok := appmiddleware.ClientIDFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "unauthorized")
 		return
@@ -139,7 +139,7 @@ func (h *RentalsHandler) Return(w http.ResponseWriter, r *http.Request) {
 	if r.ContentLength > 0 {
 		_ = json.NewDecoder(r.Body).Decode(&req)
 	}
-	resp, err := h.svc.Return(r.Context(), userID, id, req)
+	resp, err := h.svc.Return(r.Context(), clientID, id, req)
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrInvalidInput):

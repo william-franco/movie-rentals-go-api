@@ -8,7 +8,7 @@ type Movie struct {
 	Title           string
 	Director        string
 	ReleaseYear     *int
-	CreatedByUserID int64
+	CreatedByAdminID int64
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
 }

@@ -16,6 +16,7 @@ import (
 type RentalStore interface {
 	CreateRental(ctx context.Context, r *domain.Rental) (*domain.Rental, error)
 	ListRentals(ctx context.Context, limit, offset int) ([]domain.Rental, error)
+	ListRentalsByClient(ctx context.Context, clientID int64, limit, offset int) ([]domain.Rental, error)
 	RentalByID(ctx context.Context, id int64) (*domain.Rental, error)
 	UpdateRentalReturn(ctx context.Context, id int64, returnedAt time.Time, fineCents int64, updatedAt time.Time) (*domain.Rental, error)
 }
@@ -32,7 +33,7 @@ func NewRentalsService(st RentalStore, movies MovieStore) *RentalsService {
 	return &RentalsService{store: st, movies: movies, now: time.Now}
 }
 
-func (s *RentalsService) Create(ctx context.Context, userID int64, req dto.CreateRentalRequest) (*dto.RentalResponse, error) {
+func (s *RentalsService) Create(ctx context.Context, clientID int64, req dto.CreateRentalRequest) (*dto.RentalResponse, error) {
 	if req.MovieID <= 0 || req.PriceCents < 0 {
 		return nil, ErrInvalidInput
 	}
@@ -52,7 +53,7 @@ func (s *RentalsService) Create(ctx context.Context, userID int64, req dto.Creat
 	}
 	now := s.now()
 	r := &domain.Rental{
-		MovieID: req.MovieID, RentedByUserID: userID,
+		MovieID: req.MovieID, RentedByClientID: clientID,
 		PriceCents: req.PriceCents, DueDate: trimDate(req.DueDate),
 		CreatedAt: now, UpdatedAt: now,
 	}
@@ -91,7 +92,22 @@ func (s *RentalsService) GetByID(ctx context.Context, id int64) (*dto.RentalResp
 	return &resp, nil
 }
 
-func (s *RentalsService) Return(ctx context.Context, userID, rentalID int64, req dto.ReturnRentalRequest) (*dto.RentalResponse, error) {
+func (s *RentalsService) ListByClient(ctx context.Context, clientID int64, limit, offset int) (*dto.RentalListResponse, error) {
+	items, err := s.store.ListRentalsByClient(ctx, clientID, limit, offset)
+	if err != nil {
+		return nil, err
+	}
+	if limit <= 0 {
+		limit = 20
+	}
+	out := make([]dto.RentalResponse, 0, len(items))
+	for i := range items {
+		out = append(out, rentalToDTO(&items[i], s.now()))
+	}
+	return &dto.RentalListResponse{Items: out, Limit: limit, Offset: offset}, nil
+}
+
+func (s *RentalsService) Return(ctx context.Context, clientID, rentalID int64, req dto.ReturnRentalRequest) (*dto.RentalResponse, error) {
 	r, err := s.store.RentalByID(ctx, rentalID)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
@@ -99,7 +115,7 @@ func (s *RentalsService) Return(ctx context.Context, userID, rentalID int64, req
 		}
 		return nil, err
 	}
-	if r.RentedByUserID != userID {
+	if r.RentedByClientID != clientID {
 		return nil, ErrForbidden
 	}
 	if r.ReturnedAt != nil {
@@ -130,7 +146,7 @@ func (s *RentalsService) Return(ctx context.Context, userID, rentalID int64, req
 
 func rentalToDTO(r *domain.Rental, now time.Time) dto.RentalResponse {
 	resp := dto.RentalResponse{
-		ID: r.ID, MovieID: r.MovieID, RentedByUserID: r.RentedByUserID,
+		ID: r.ID, MovieID: r.MovieID, RentedByClientID: r.RentedByClientID,
 		PriceCents: r.PriceCents, DueDate: r.DueDate, FineCents: r.FineCents,
 		CreatedAt:  r.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt:  r.UpdatedAt.UTC().Format(time.RFC3339),

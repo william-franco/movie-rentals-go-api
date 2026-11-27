@@ -49,6 +49,8 @@ jobs:
             -e APP_ENV=development \
             -e LOG_FORMAT=json \
             -e JWT_SECRET=ci-secret \
+            -e ADMIN_EMAIL=admin@ci.test \
+            -e ADMIN_PASSWORD=ciadmin123456 \
             -e FINE_PER_DAY_CENTS=500 \
             -e DB_PATH=/tmp/movie-rentals.db \
             --name movie-rentals-go-api-ci movie-rentals-go-api:ci
@@ -61,3 +63,5 @@ jobs:
           docker stop movie-rentals-go-api-ci
         env:
           BASE_URL: http://localhost:8092
+          ADMIN_EMAIL: admin@ci.test
+          ADMIN_PASSWORD: ciadmin123456

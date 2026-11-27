@@ -14,6 +14,7 @@ import (
 // MovieStore is persistence for movies.
 type MovieStore interface {
 	CreateMovie(ctx context.Context, m *domain.Movie) (*domain.Movie, error)
+	UpdateMovie(ctx context.Context, m *domain.Movie) (*domain.Movie, error)
 	ListMovies(ctx context.Context, limit, offset int) ([]domain.Movie, error)
 	MovieByID(ctx context.Context, id int64) (*domain.Movie, error)
 }
@@ -29,7 +30,7 @@ func NewMoviesService(movies MovieStore) *MoviesService {
 	return &MoviesService{movies: movies, now: time.Now}
 }
 
-func (s *MoviesService) Create(ctx context.Context, userID int64, req dto.CreateMovieRequest) (*dto.MovieResponse, error) {
+func (s *MoviesService) Create(ctx context.Context, adminID int64, req dto.CreateMovieRequest) (*dto.MovieResponse, error) {
 	title := strings.TrimSpace(req.Title)
 	director := strings.TrimSpace(req.Director)
 	if title == "" || director == "" {
@@ -41,7 +42,7 @@ func (s *MoviesService) Create(ctx context.Context, userID int64, req dto.Create
 	now := s.now()
 	m := &domain.Movie{
 		Title: title, Director: director, ReleaseYear: req.ReleaseYear,
-		CreatedByUserID: userID, CreatedAt: now, UpdatedAt: now,
+		CreatedByAdminID: adminID, CreatedAt: now, UpdatedAt: now,
 	}
 	created, err := s.movies.CreateMovie(ctx, m)
 	if err != nil {
@@ -66,6 +67,31 @@ func (s *MoviesService) List(ctx context.Context, limit, offset int) (*dto.Movie
 	return &dto.MovieListResponse{Items: out, Limit: limit, Offset: offset}, nil
 }
 
+func (s *MoviesService) Update(ctx context.Context, id int64, req dto.UpdateMovieRequest) (*dto.MovieResponse, error) {
+	existing, err := s.movies.MovieByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	title := strings.TrimSpace(req.Title)
+	director := strings.TrimSpace(req.Director)
+	if title == "" || director == "" {
+		return nil, ErrInvalidInput
+	}
+	if req.ReleaseYear != nil && (*req.ReleaseYear < 1888 || *req.ReleaseYear > 3000) {
+		return nil, ErrInvalidInput
+	}
+	existing.Title = title
+	existing.Director = director
+	existing.ReleaseYear = req.ReleaseYear
+	existing.UpdatedAt = s.now()
+	updated, err := s.movies.UpdateMovie(ctx, existing)
+	if err != nil {
+		return nil, err
+	}
+	resp := movieToDTO(updated)
+	return &resp, nil
+}
+
 func (s *MoviesService) GetByID(ctx context.Context, id int64) (*dto.MovieResponse, error) {
 	m, err := s.movies.MovieByID(ctx, id)
 	if err != nil {
@@ -81,7 +107,7 @@ func (s *MoviesService) GetByID(ctx context.Context, id int64) (*dto.MovieRespon
 func movieToDTO(m *domain.Movie) dto.MovieResponse {
 	return dto.MovieResponse{
 		ID: m.ID, Title: m.Title, Director: m.Director, ReleaseYear: m.ReleaseYear,
-		CreatedByUserID: m.CreatedByUserID,
+		CreatedByAdminID: m.CreatedByAdminID,
 		CreatedAt:       m.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt:       m.UpdatedAt.UTC().Format(time.RFC3339),
 	}

@@ -84,7 +84,7 @@ func (h *MoviesHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 // @Failure      401   {object}  dto.ErrorResponse
 // @Router       /movies [post]
 func (h *MoviesHandler) Create(w http.ResponseWriter, r *http.Request) {
-	userID, ok := appmiddleware.UserIDFromContext(r.Context())
+	adminID, ok := appmiddleware.AdminIDFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "unauthorized")
 		return
@@ -94,7 +94,7 @@ func (h *MoviesHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid json")
 		return
 	}
-	resp, err := h.svc.Create(r.Context(), userID, req)
+	resp, err := h.svc.Create(r.Context(), adminID, req)
 	if err != nil {
 		if errors.Is(err, service.ErrInvalidInput) {
 			writeError(w, http.StatusBadRequest, "invalid input")
@@ -104,4 +104,36 @@ func (h *MoviesHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, resp)
+}
+
+// Update handles PUT /api/v1/movies/{id}.
+//
+// @Summary      Update movie
+// @Tags         movies
+// @Security     BearerAuth
+// @Param        id    path  int  true  "Movie ID"
+// @Param        body  body  dto.UpdateMovieRequest  true  "Movie"
+// @Success      200   {object}  dto.MovieResponse
+// @Router       /movies/{id} [put]
+func (h *MoviesHandler) Update(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, http.StatusBadRequest, "invalid id")
+		return
+	}
+	var req dto.UpdateMovieRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid json")
+		return
+	}
+	resp, err := h.svc.Update(r.Context(), id, req)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "movie not found")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+	writeJSON(w, http.StatusOK, resp)
 }

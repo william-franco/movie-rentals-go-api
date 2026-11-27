@@ -1,13 +1,13 @@
 # Movie Rentals Go API
 
-REST API for a movie catalog, authenticated rentals with **price** and **due date**, public listing, and **overdue fines** (per calendar day) on return.
+REST API with **admin** movie catalog, **client** rentals (`price_cents`, `due_date`, fines), ViaCEP, and rental history. Port **8092**.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Run Project
 
 ```bash
-APP_ENV=development JWT_SECRET=dev FINE_PER_DAY_CENTS=500 go run ./cmd/api
+APP_ENV=development JWT_SECRET=dev ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=admin123456 FINE_PER_DAY_CENTS=500 go run ./cmd/api
 ```
 
 Default port is `8080`. SQLite defaults to `./data/movie-rentals.db` (`DB_PATH`).
@@ -17,12 +17,14 @@ Default port is `8080`. SQLite defaults to `./data/movie-rentals.db` (`DB_PATH`)
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/health` | — | Liveness |
-| POST | `/auth/register`, `/auth/login` | public | JWT |
-| GET | `/movies`, `/movies/{id}` | public | Catalog |
-| POST | `/movies` | Bearer JWT | Add movie |
-| GET | `/rentals`, `/rentals/{id}` | public | Rentals (projected fine if overdue) |
-| POST | `/rentals` | Bearer JWT | Rent: `movie_id`, `price_cents`, `due_date` |
-| POST | `/rentals/{id}/return` | Bearer JWT | Return; optional `returned_at` (YYYY-MM-DD) |
+| POST | `/auth/admin/login` | public | Admin JWT |
+| POST | `/auth/client/register`, `/auth/client/login` | public | Client (CEP via ViaCEP on register) |
+| GET | `/address/cep/{cep}` | public | ViaCEP |
+| GET | `/movies` | public | Catalog |
+| POST/PUT | `/movies` | admin | Create/update |
+| GET | `/rentals` | public | List |
+| POST | `/rentals`, `.../return` | client | Rent and return |
+| GET | `/clients/me/rentals` | client | Rental history |
 
 ## Fines
 

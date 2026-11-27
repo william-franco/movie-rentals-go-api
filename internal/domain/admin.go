@@ -2,8 +2,8 @@ package domain
 
 import "time"
 
-// User is a rental account.
-type User struct {
+// Admin is a back-office account.
+type Admin struct {
 	ID           int64
 	Name         string
 	Email        string

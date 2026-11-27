@@ -16,7 +16,7 @@ type ReturnRentalRequest struct {
 type RentalResponse struct {
 	ID                 int64  `json:"id"`
 	MovieID            int64  `json:"movie_id"`
-	RentedByUserID     int64  `json:"rented_by_user_id"`
+	RentedByClientID   int64  `json:"rented_by_client_id"`
 	PriceCents         int64  `json:"price_cents"`
 	DueDate            string `json:"due_date"`
 	ReturnedAt         string `json:"returned_at,omitempty"`

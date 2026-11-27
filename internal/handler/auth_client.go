@@ -10,29 +10,27 @@ import (
 	"github.com/william-franco/movie-rentals-go-api/internal/store"
 )
 
-// AuthHandler serves register and login.
-type AuthHandler struct {
-	svc *service.AuthService
+// ClientAuthHandler serves client auth.
+type ClientAuthHandler struct {
+	svc *service.ClientAuthService
 }
 
-// NewAuthHandler returns AuthHandler.
-func NewAuthHandler(svc *service.AuthService) *AuthHandler {
-	return &AuthHandler{svc: svc}
+// NewClientAuthHandler returns ClientAuthHandler.
+func NewClientAuthHandler(svc *service.ClientAuthService) *ClientAuthHandler {
+	return &ClientAuthHandler{svc: svc}
 }
 
-// Register handles POST /api/v1/auth/register.
+// Register handles POST /api/v1/auth/client/register.
 //
-// @Summary      Register user
+// @Summary      Client register
 // @Tags         auth
 // @Accept       json
 // @Produce      json
-// @Param        body  body  dto.RegisterRequest  true  "Registration"
+// @Param        body  body  dto.ClientRegisterRequest  true  "Registration"
 // @Success      201   {object}  dto.AuthResponse
-// @Failure      400   {object}  dto.ErrorResponse
-// @Failure      409   {object}  dto.ErrorResponse
-// @Router       /auth/register [post]
-func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
-	var req dto.RegisterRequest
+// @Router       /auth/client/register [post]
+func (h *ClientAuthHandler) Register(w http.ResponseWriter, r *http.Request) {
+	var req dto.ClientRegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid json")
 		return
@@ -52,18 +50,16 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, resp)
 }
 
-// Login handles POST /api/v1/auth/login.
+// Login handles POST /api/v1/auth/client/login.
 //
-// @Summary      Login
+// @Summary      Client login
 // @Tags         auth
 // @Accept       json
 // @Produce      json
 // @Param        body  body  dto.LoginRequest  true  "Credentials"
 // @Success      200   {object}  dto.AuthResponse
-// @Failure      400   {object}  dto.ErrorResponse
-// @Failure      401   {object}  dto.ErrorResponse
-// @Router       /auth/login [post]
-func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
+// @Router       /auth/client/login [post]
+func (h *ClientAuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var req dto.LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid json")
@@ -71,14 +67,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := h.svc.Login(r.Context(), req)
 	if err != nil {
-		switch {
-		case errors.Is(err, service.ErrInvalidInput):
-			writeError(w, http.StatusBadRequest, "invalid input")
-		case errors.Is(err, service.ErrInvalidCredentials):
+		if errors.Is(err, service.ErrInvalidCredentials) {
 			writeError(w, http.StatusUnauthorized, "invalid credentials")
-		default:
-			writeError(w, http.StatusInternalServerError, "internal error")
+			return
 		}
+		writeError(w, http.StatusInternalServerError, "internal error")
 		return
 	}
 	writeJSON(w, http.StatusOK, resp)

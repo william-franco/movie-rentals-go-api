@@ -6,7 +6,7 @@ import "time"
 type Rental struct {
 	ID              int64
 	MovieID         int64
-	RentedByUserID  int64
+	RentedByClientID int64
 	PriceCents      int64
 	DueDate         string // YYYY-MM-DD
 	ReturnedAt      *time.Time

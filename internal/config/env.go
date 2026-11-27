@@ -30,6 +30,28 @@ func JWTSecret() string {
 	return ""
 }
 
+// AdminEmail returns bootstrap admin email.
+func AdminEmail() string {
+	if s := strings.TrimSpace(os.Getenv("ADMIN_EMAIL")); s != "" {
+		return s
+	}
+	if IsDevelopment() {
+		return "admin@example.com"
+	}
+	return ""
+}
+
+// AdminPassword returns bootstrap admin password.
+func AdminPassword() string {
+	if s := os.Getenv("ADMIN_PASSWORD"); s != "" {
+		return s
+	}
+	if IsDevelopment() {
+		return "admin123456"
+	}
+	return ""
+}
+
 const defaultFinePerDayCents = 500
 
 // FinePerDayCents returns the fine charged per overdue calendar day.
