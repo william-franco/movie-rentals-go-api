@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/william-franco/movie-rentals-go-api/internal/config"
-	"github.com/william-franco/movie-rentals-go-api/internal/handler"
-	appmiddleware "github.com/william-franco/movie-rentals-go-api/internal/middleware"
-	"github.com/william-franco/movie-rentals-go-api/internal/store"
+	"github.com/william-franco/movie-rentals-go-api/internal/common/config"
+	"github.com/william-franco/movie-rentals-go-api/internal/common/database"
+	appmiddleware "github.com/william-franco/movie-rentals-go-api/internal/common/middleware"
+	"github.com/william-franco/movie-rentals-go-api/internal/common/router"
 )
 
 // @title           Movie Rentals Go API
@@ -36,17 +36,17 @@ func main() {
 		port = "8080"
 	}
 	dbPath := config.DBPath()
-	st, err := store.Open(dbPath)
+	db, err := database.Open(dbPath)
 	if err != nil {
 		slog.Error("database", slog.Any("err", err))
 		os.Exit(1)
 	}
-	defer st.Close()
+	defer db.Close()
 
 	addr := fmt.Sprintf(":%s", port)
 	logger := appmiddleware.NewLogger()
 	logger.Info("server start", slog.String("addr", addr), slog.String("db", dbPath))
-	if err := http.ListenAndServe(addr, handler.NewRouter(st)); err != nil {
+	if err := http.ListenAndServe(addr, router.New(db)); err != nil {
 		logger.Error("server stopped", slog.Any("err", err))
 		os.Exit(1)
 	}

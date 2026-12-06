@@ -45,13 +45,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AddressResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_address_dto.AddressResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -76,7 +76,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.LoginRequest"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.LoginRequest"
                         }
                     }
                 ],
@@ -84,13 +84,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.AuthResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -115,7 +115,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.LoginRequest"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.LoginRequest"
                         }
                     }
                 ],
@@ -123,7 +123,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.AuthResponse"
                         }
                     }
                 }
@@ -148,7 +148,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ClientRegisterRequest"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.ClientRegisterRequest"
                         }
                     }
                 ],
@@ -156,7 +156,55 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.AuthResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/clients/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "clients"
+                ],
+                "summary": "Client profile",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_clients_dto.ClientProfileResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/clients/me/rentals": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "clients"
+                ],
+                "summary": "Rental history",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.RentalListResponse"
                         }
                     }
                 }
@@ -176,7 +224,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.HealthResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_health_dto.HealthResponse"
                         }
                     }
                 }
@@ -211,7 +259,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieListResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.MovieListResponse"
                         }
                     }
                 }
@@ -239,7 +287,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.CreateMovieRequest"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.CreateMovieRequest"
                         }
                     }
                 ],
@@ -247,19 +295,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.MovieResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -287,13 +335,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.MovieResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -322,7 +370,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.UpdateMovieRequest"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.UpdateMovieRequest"
                         }
                     }
                 ],
@@ -330,7 +378,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.MovieResponse"
                         }
                     }
                 }
@@ -349,7 +397,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalListResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.RentalListResponse"
                         }
                     }
                 }
@@ -377,7 +425,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.CreateRentalRequest"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.CreateRentalRequest"
                         }
                     }
                 ],
@@ -385,25 +433,25 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.RentalResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -431,13 +479,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.RentalResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -474,7 +522,7 @@ const docTemplate = `{
                         "name": "body",
                         "in": "body",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ReturnRentalRequest"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.ReturnRentalRequest"
                         }
                     }
                 ],
@@ -482,31 +530,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.RentalResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -514,7 +562,16 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.AddressResponse": {
+        "github_com_william-franco_movie-rentals-go-api_internal_common_httputil.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "invalid request"
+                }
+            }
+        },
+        "github_com_william-franco_movie-rentals-go-api_internal_features_address_dto.AddressResponse": {
             "type": "object",
             "properties": {
                 "cep": {
@@ -536,7 +593,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.AuthResponse": {
+        "github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.AuthResponse": {
             "type": "object",
             "properties": {
                 "role": {
@@ -547,11 +604,11 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "user": {
-                    "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.UserProfile"
+                    "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.UserProfile"
                 }
             }
         },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.ClientRegisterRequest": {
+        "github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.ClientRegisterRequest": {
             "type": "object",
             "properties": {
                 "cep": {
@@ -584,7 +641,91 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.CreateMovieRequest": {
+        "github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.LoginRequest": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "ana@example.com"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "secret123"
+                }
+            }
+        },
+        "github_com_william-franco_movie-rentals-go-api_internal_features_auth_dto.UserProfile": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-01-01T00:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "ana@example.com"
+                },
+                "id": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Ana Silva"
+                }
+            }
+        },
+        "github_com_william-franco_movie-rentals-go-api_internal_features_clients_dto.ClientProfileResponse": {
+            "type": "object",
+            "properties": {
+                "cep": {
+                    "type": "string"
+                },
+                "city": {
+                    "type": "string"
+                },
+                "complement": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "neighborhood": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "street": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_william-franco_movie-rentals-go-api_internal_features_health_dto.HealthResponse": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "example": "ok"
+                }
+            }
+        },
+        "github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.CreateMovieRequest": {
             "type": "object",
             "properties": {
                 "director": {
@@ -601,61 +742,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.CreateRentalRequest": {
-            "type": "object",
-            "properties": {
-                "due_date": {
-                    "type": "string",
-                    "example": "2026-12-01"
-                },
-                "movie_id": {
-                    "type": "integer",
-                    "example": 1
-                },
-                "price_cents": {
-                    "type": "integer",
-                    "example": 999
-                }
-            }
-        },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.ErrorResponse": {
-            "type": "object",
-            "properties": {
-                "error": {
-                    "type": "string",
-                    "example": "invalid request"
-                }
-            }
-        },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.HealthResponse": {
-            "type": "object",
-            "properties": {
-                "status": {
-                    "type": "string",
-                    "example": "ok"
-                }
-            }
-        },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.LoginRequest": {
-            "type": "object",
-            "properties": {
-                "email": {
-                    "type": "string",
-                    "example": "ana@example.com"
-                },
-                "password": {
-                    "type": "string",
-                    "example": "secret123"
-                }
-            }
-        },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.MovieListResponse": {
+        "github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.MovieListResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse"
+                        "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.MovieResponse"
                     }
                 },
                 "limit": {
@@ -666,7 +759,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.MovieResponse": {
+        "github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.MovieResponse": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -693,13 +786,44 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.RentalListResponse": {
+        "github_com_william-franco_movie-rentals-go-api_internal_features_movies_dto.UpdateMovieRequest": {
+            "type": "object",
+            "properties": {
+                "director": {
+                    "type": "string"
+                },
+                "release_year": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.CreateRentalRequest": {
+            "type": "object",
+            "properties": {
+                "due_date": {
+                    "type": "string",
+                    "example": "2026-12-01"
+                },
+                "movie_id": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "price_cents": {
+                    "type": "integer",
+                    "example": 999
+                }
+            }
+        },
+        "github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.RentalListResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse"
+                        "$ref": "#/definitions/github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.RentalResponse"
                     }
                 },
                 "limit": {
@@ -710,7 +834,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.RentalResponse": {
+        "github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.RentalResponse": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -752,47 +876,12 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.ReturnRentalRequest": {
+        "github_com_william-franco_movie-rentals-go-api_internal_features_rentals_dto.ReturnRentalRequest": {
             "type": "object",
             "properties": {
                 "returned_at": {
                     "type": "string",
                     "example": "2026-12-05"
-                }
-            }
-        },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.UpdateMovieRequest": {
-            "type": "object",
-            "properties": {
-                "director": {
-                    "type": "string"
-                },
-                "release_year": {
-                    "type": "integer"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "github_com_william-franco_movie-rentals-go-api_internal_dto.UserProfile": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string",
-                    "example": "2026-01-01T00:00:00Z"
-                },
-                "email": {
-                    "type": "string",
-                    "example": "ana@example.com"
-                },
-                "id": {
-                    "type": "integer",
-                    "example": 1
-                },
-                "name": {
-                    "type": "string",
-                    "example": "Ana Silva"
                 }
             }
         }
