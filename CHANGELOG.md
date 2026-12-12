@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-12
+
+- Commit: Restructure into Clean Architecture layers.
+  - Same layer layout as books-go-api pilot; fine rules in `internal/domain/fine.go` with per-day rate injected in `internal/app/wire.go`; README and ARCH.md updated.
+
 ## 2026-11-27
 
 - Commit: Added admin/client roles, ViaCEP, catalog CRUD and client history.

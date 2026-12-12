@@ -2,7 +2,7 @@
 
 REST API with **admin** movie catalog, **client** rentals (`price_cents`, `due_date`, fines), ViaCEP, and rental history. Port **8092**.
 
-See [CHANGELOG.md](CHANGELOG.md) for release history.
+See [CHANGELOG.md](CHANGELOG.md) for release history. Project layout: [ARCH.md](ARCH.md) (Clean Architecture).
 
 ## Run Project
 
@@ -67,31 +67,14 @@ make smoke
 
 ```mermaid
 flowchart TB
-  subgraph common["internal/common"]
-    Router[router.New]
-    DB[database.Open]
-    MW[middleware]
-    Router --> MW
-    Router --> DB
-  end
-  Router --> HealthH[health.handler]
-  Router --> AuthH[auth.handler]
-  Router --> AddressH[address.handler]
-  Router --> MoviesH[movies.handler]
-  Router --> RentalsH[rentals.handler]
-  Router --> ClientsH[clients.handler]
-  AuthH --> AuthSvc[auth.service]
-  AuthSvc --> AuthRepo[auth.repository]
-  MoviesH --> MoviesSvc[movies.service]
-  MoviesSvc --> MoviesRepo[movies.repository]
-  RentalsH --> RentalsSvc[rentals.service]
-  RentalsSvc --> RentalsRepo[rentals.repository]
-  RentalsSvc --> MoviesRepo
-  ClientsH --> ClientsSvc[clients.service]
-  ClientsSvc --> AuthRepo
-  AuthRepo --> SQLite[(SQLite)]
-  MoviesRepo --> SQLite
-  RentalsRepo --> SQLite
+  main[cmd/api main] --> wire[app.BuildRouter]
+  wire --> HTTP[infrastructure/http]
+  HTTP --> App[application]
+  App --> Ports[ports]
+  App --> Domain[domain]
+  wire --> Persist[infrastructure/persistence]
+  Persist --> Ports
+  Persist --> SQLite[(SQLite)]
 ```
 
 ## Stack
@@ -109,46 +92,27 @@ flowchart TB
 
 ## Architecture
 
-Feature-first MVC: HTTP handlers are thin controllers; services hold use cases; repositories execute SQL against SQLite via `internal/common/database`. DTOs and domain models live per feature under `internal/features/*/`. Shared config, middleware, ViaCEP client, HTTP helpers, and router wiring sit in `internal/common/`.
+Clean Architecture em camadas: **domain** (entidades e regras de multa em `fine.go`, sem leitura de env), **ports**, **application** (casos de uso; taxa de multa injetada no construtor de `RentalsService`), **infrastructure** (SQLite, HTTP, JWT, ViaCEP). `config.FinePerDayCents()` é lido só em `internal/app/wire.go`. Detalhes em [ARCH.md](ARCH.md).
 
 ```
 internal/
-├── common/
-│   ├── config/
-│   ├── database/
-│   ├── httputil/
-│   ├── integration/viacep/
-│   ├── middleware/
-│   └── router/
-└── features/
-    ├── address/
-    │   ├── dto/
-    │   └── handler/
+├── domain/
+├── ports/
+├── application/
+│   └── dto/
+├── app/
+│   └── wire.go
+└── infrastructure/
+    ├── config/
+    ├── database/
+    ├── persistence/
     ├── auth/
-    │   ├── dto/
-    │   ├── handler/
-    │   ├── model/
-    │   ├── repository/
-    │   └── service/
-    ├── clients/
-    │   ├── dto/
-    │   ├── handler/
-    │   └── service/
-    ├── health/
-    │   ├── dto/
-    │   └── handler/
-    ├── movies/
-    │   ├── dto/
-    │   ├── handler/
-    │   ├── model/
-    │   ├── repository/
-    │   └── service/
-    └── rentals/
-        ├── dto/
+    ├── external/viacep/
+    └── http/
         ├── handler/
-        ├── model/
-        ├── repository/
-        └── service/
+        ├── router/
+        ├── middleware/
+        └── httputil/
 ```
 
 ## Commits
