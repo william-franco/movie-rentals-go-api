@@ -2,7 +2,9 @@
 
 REST API with **admin** movie catalog, **client** rentals (`price_cents`, `due_date`, fines), ViaCEP, and rental history. Port **8092**.
 
-See [CHANGELOG.md](CHANGELOG.md) for release history. Project layout: [ARCH.md](ARCH.md) (Clean Architecture).
+See [CHANGELOG.md](CHANGELOG.md) for release history. Project layout: see **Structure** and **Architecture** below.
+
+REST request examples: [JSON.md](JSON.md).
 
 ## Run Project
 
@@ -92,7 +94,7 @@ flowchart TB
 
 ## Architecture
 
-Clean Architecture em camadas: **domain** (entidades e regras de multa em `fine.go`, sem leitura de env), **ports**, **application** (casos de uso; taxa de multa injetada no construtor de `RentalsService`), **infrastructure** (SQLite, HTTP, JWT, ViaCEP). `config.FinePerDayCents()` é lido só em `internal/app/wire.go`. Detalhes em [ARCH.md](ARCH.md).
+Clean Architecture em camadas: **domain** (entidades e regras de multa em `fine.go`, sem leitura de env), **ports**, **application** (casos de uso; taxa de multa injetada no construtor de `RentalsService`), **infrastructure** (SQLite, HTTP, JWT, ViaCEP). `config.FinePerDayCents()` é lido só em `internal/app/wire.go`.
 
 ```
 internal/

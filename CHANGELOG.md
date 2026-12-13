@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-13
+
+- Commit: Added JSON.md examples, removed ARCH.md, and aligned README.
+  - Removed `ARCH.md` and cross-workspace doc links; README documents layout and architecture.
+  - Added `JSON.md` with sample request bodies for Postman and REST clients.
+
 ## 2026-12-12
 
 - Commit: Restructure into Clean Architecture layers.
