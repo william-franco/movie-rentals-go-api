@@ -7,8 +7,13 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/william-franco/movie-rentals-go-api/internal/application"
+	"github.com/william-franco/movie-rentals-go-api/internal/application/dto"
 	"github.com/william-franco/movie-rentals-go-api/internal/infrastructure/http/httputil"
 	"github.com/william-franco/movie-rentals-go-api/internal/ports"
+)
+
+var (
+	_ dto.AddressResponse
 )
 
 // AddressHandler serves CEP lookup.

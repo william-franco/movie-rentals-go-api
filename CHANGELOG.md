@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file.
   - Removed `ARCH.md` and cross-workspace doc links; README documents layout and architecture.
   - Added `JSON.md` with sample request bodies for Postman and REST clients.
 
+- Commit: Fixed Swagger generation after Clean Architecture migration.
+  - Added missing `dto` import for address handler swag annotations.
+  - Regenerated `docs/` so CI swagger drift check passes.
+
 ## 2026-12-12
 
 - Commit: Restructure into Clean Architecture layers.
